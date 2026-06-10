@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>슬링벨트 안전점검</title>
+<style>
+body{font-family:sans-serif;max-width:800px;margin:20px auto;padding:10px}
+table{width:100%;border-collapse:collapse}
+th,td{border:1px solid #ccc;padding:8px;text-align:center}
+textarea{width:100%;height:80px}
+canvas{border:1px solid #000;touch-action:none}
+button{padding:10px 16px;margin:8px}
+</style>
+</head>
+<body>
+<h2>슬링벨트 안전점검표</h2>
+
+<table>
+<tr><th>점검항목</th><th>양호</th><th>불량</th></tr>
+<tr><td>절단·찢어짐 여부</td><td><input type="radio" name="a"></td><td><input type="radio" name="a"></td></tr>
+<tr><td>마모 상태</td><td><input type="radio" name="b"></td><td><input type="radio" name="b"></td></tr>
+<tr><td>봉제부 손상 여부</td><td><input type="radio" name="c"></td><td><input type="radio" name="c"></td></tr>
+<tr><td>라벨 식별 가능 여부</td><td><input type="radio" name="d"></td><td><input type="radio" name="d"></td></tr>
+<tr><td>오염 여부</td><td><input type="radio" name="e"></td><td><input type="radio" name="e"></td></tr>
+</table>
+
+<p><b>비고</b></p>
+<textarea></textarea>
+
+<p><b>자필서명</b></p>
+<canvas id="sig" width="500" height="180"></canvas><br>
+<button onclick="clearSig()">서명 지우기</button>
+
+<p id="dt"></p>
+<button onclick="finish()">점검 완료</button>
+
+<script>
+const canvas=document.getElementById('sig');
+const ctx=canvas.getContext('2d');
+let drawing=false;
+
+function pos(e){
+ const r=canvas.getBoundingClientRect();
+ const t=e.touches?e.touches[0]:e;
+ return {x:t.clientX-r.left,y:t.clientY-r.top};
+}
+function start(e){drawing=true; let p=pos(e); ctx.beginPath(); ctx.moveTo(p.x,p.y);}
+function move(e){if(!drawing)return; let p=pos(e); ctx.lineTo(p.x,p.y); ctx.stroke();}
+function end(){drawing=false;}
+
+canvas.addEventListener('mousedown',start);
+canvas.addEventListener('mousemove',move);
+window.addEventListener('mouseup',end);
+canvas.addEventListener('touchstart',start);
+canvas.addEventListener('touchmove',move);
+canvas.addEventListener('touchend',end);
+
+function clearSig(){ctx.clearRect(0,0,canvas.width,canvas.height);}
+
+function finish(){
+ const now=new Date();
+ document.getElementById('dt').innerText =
+   "점검 완료 시각 : " + now.toLocaleString('ko-KR');
+ alert("프로토타입 완료! 실제 구축 시 PDF 생성 및 이메일 자동 발송 기능을 연결할 수 있습니다.");
+}
+</script>
+</body>
+</html>
